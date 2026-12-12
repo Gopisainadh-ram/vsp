@@ -7,7 +7,7 @@ const schema = z.object({
   DATABASE_URL: z.string().url(),
   JWT_ACCESS_SECRET: z.string().min(32, 'JWT_ACCESS_SECRET must be at least 32 chars'),
   OTP_HMAC_SECRET: z.string().min(32, 'OTP_HMAC_SECRET must be at least 32 chars'),
-  CORS_ORIGINS: z.string().default('http://localhost:4200'),
+  CORS_ORIGINS: z.string().default('http://localhost:4200,https://vspoils.com'),
   COOKIE_SECURE: z.enum(['true', 'false']).default('false').transform((v) => v === 'true'),
   UPLOAD_DIR: z.string().default('./uploads'),
   WHATSAPP_ADMIN_NUMBER: z.string().regex(/^\d{10,15}$/, 'digits only, with country code'),

@@ -27,7 +27,7 @@ One `package.json`, one `npm install`, one `.env`.
 | `npx nx graph` | See project dependencies |
 
 ## Production notes
-Serve `dist/apps/web/browser` with any static host/nginx, proxying `/api`, `/uploads` and `/socket.io` to the API (same origin, so the refresh cookie works). Use HTTPS, set `COOKIE_SECURE=true` and `CORS_ORIGINS=https://vspoils.com`. Use `npm run db:deploy` (not `db:migrate`) on the server.
+The Netlify build is configured in `netlify.toml` and publishes `dist/apps/web/browser`. Angular's production configuration sends API, Socket.IO and gallery media requests to `https://vsp-api-hj8x.onrender.com`; local development continues to use the `/api` proxy. On Render, set `NODE_ENV=production` and `CORS_ORIGINS=https://vspoils.com`. Production refresh cookies use `SameSite=None; Secure` and API requests include credentials. Use HTTPS and run `npm run db:deploy` (not `db:migrate`) on the server. A custom API domain under `vspoils.com` is recommended for browsers that block third-party cookies.
 
 ## Security (OWASP Top 10)
 Argon2id passwords, OTP verification, lockout, rotating httpOnly refresh cookie, short-lived access tokens, permission-based access control, zod validation on every input, Prisma parameterised queries, helmet + rate limits + CORS allow-list, upload allow-list with magic-byte checks, server-side pricing, atomic stock updates, redacted structured logs, one fixed outbound host (no SSRF).

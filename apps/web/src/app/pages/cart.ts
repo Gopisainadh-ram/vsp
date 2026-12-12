@@ -4,6 +4,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../core/auth.service';
+import { apiUrl } from '../core/api.config';
 import { CartService } from '../core/cart.service';
 import { errMsg } from '../core/models';
 import { ProductService } from '../core/product.service';
@@ -101,7 +102,7 @@ export class CartPage implements OnInit {
     const items = this.cart.lines().filter((l) => l.variant.stock > 0).map((l) => ({ variantId: l.variant.id, quantity: l.qty }));
     if (!items.length) { this.error.set('Your cart has no available items.'); return; }
     this.placing.set(true);
-    this.http.post<Result>('/api/orders', { customer: this.c, items, ...(this.notes.trim() ? { notes: this.notes } : {}) }).subscribe({
+    this.http.post<Result>(apiUrl('/orders'), { customer: this.c, items, ...(this.notes.trim() ? { notes: this.notes } : {}) }).subscribe({
       next: (r) => { this.result.set(r); this.cart.clear(); this.placing.set(false); this.products.load(); },
       error: (e) => { this.error.set(errMsg(e)); this.placing.set(false); this.products.load(); },
     });

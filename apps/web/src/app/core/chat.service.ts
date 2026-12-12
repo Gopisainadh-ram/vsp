@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { io, Socket } from 'socket.io-client';
+import { API_ORIGIN, apiUrl } from './api.config';
 import { AuthService } from './auth.service';
 import { ChatMsg, Conversation } from './models';
 
@@ -19,7 +20,7 @@ export class ChatService {
 
   connect() {
     if (this.socket) return;
-    this.socket = io({ path: '/socket.io', auth: (cb) => cb({ token: this.auth.token() }) });
+    this.socket = io(API_ORIGIN || undefined, { path: '/socket.io', auth: (cb) => cb({ token: this.auth.token() }) });
     this.socket.on('connect', () => this.connected.set(true));
     this.socket.on('disconnect', () => this.connected.set(false));
     this.socket.on('chat:message', (m: ChatMsg) => this.onMessage(m));
@@ -30,11 +31,11 @@ export class ChatService {
     this.mine.set([]); this.conversations.set([]); this.thread.set([]); this.activeId.set(null); this.unread.set(0);
   }
 
-  loadMine() { this.http.get<ChatMsg[]>('/api/chat/me/messages').subscribe((m) => this.mine.set(m)); }
-  loadConversations() { this.http.get<Conversation[]>('/api/chat/conversations').subscribe((c) => this.conversations.set(c)); }
+  loadMine() { this.http.get<ChatMsg[]>(apiUrl('/chat/me/messages')).subscribe((m) => this.mine.set(m)); }
+  loadConversations() { this.http.get<Conversation[]>(apiUrl('/chat/conversations')).subscribe((c) => this.conversations.set(c)); }
   open(id: string) {
     this.activeId.set(id);
-    this.http.get<ChatMsg[]>(`/api/chat/conversations/${id}/messages`).subscribe((m) => this.thread.set(m));
+    this.http.get<ChatMsg[]>(apiUrl(`/chat/conversations/${id}/messages`)).subscribe((m) => this.thread.set(m));
   }
 
   send(body: string): Promise<string | null> {
