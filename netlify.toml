@@ -1,0 +1,8 @@
+[build]
+command = "npx nx build web --configuration=production"
+publish = "dist/apps/web/browser"
+
+[[redirects]]
+from = "/*"
+to = "/index.html"
+status = 200

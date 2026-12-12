@@ -1,5 +1,5 @@
 import { CookieOptions, Router } from 'express';
-import { env } from '../../config/env';
+import { env, isProd } from '../../config/env';
 import { authenticate } from '../../middleware/auth';
 import { authLimiter, otpLimiter } from '../../middleware/rateLimit';
 import { validate } from '../../middleware/validate';
@@ -8,8 +8,9 @@ import * as svc from './auth.service';
 import { loginSchema, registerSchema, resendSchema, verifySchema } from './auth.schemas';
 
 const COOKIE = 'vsp_rt';
-// httpOnly: JS (and therefore XSS) cannot read it. SameSite=Strict + path scope: it is only sent to /api/auth.
-const cookieOpts: CookieOptions = { httpOnly: true, secure: env.COOKIE_SECURE, sameSite: 'strict', path: '/api/auth', maxAge: 30 * 86_400_000 };
+// Cross-site frontend deployments require SameSite=None; production must also enable Secure.
+const crossSiteCookie = isProd || env.COOKIE_SECURE;
+const cookieOpts: CookieOptions = { httpOnly: true, secure: crossSiteCookie, sameSite: crossSiteCookie ? 'none' : 'strict', path: '/api/auth', maxAge: 30 * 86_400_000 };
 
 const router = Router();
 const session = (res: any, s: Awaited<ReturnType<typeof svc.login>>) => {

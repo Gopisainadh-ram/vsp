@@ -4,6 +4,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../core/auth.service';
+import { apiUrl } from '../core/api.config';
 import { Review, errMsg } from '../core/models';
 
 @Component({
@@ -59,9 +60,9 @@ export class ReviewsPage implements OnInit {
   rating = 0; comment = '';
   msg = signal(''); done = signal(false);
   ngOnInit() { this.load(); }
-  load() { this.http.get<any>('/api/reviews').subscribe((d) => this.data.set(d)); }
+  load() { this.http.get<any>(apiUrl('/reviews')).subscribe((d) => this.data.set(d)); }
   submit() {
-    this.http.post('/api/reviews', { rating: this.rating, comment: this.comment }).subscribe({
+    this.http.post(apiUrl('/reviews'), { rating: this.rating, comment: this.comment }).subscribe({
       next: () => { this.done.set(true); this.msg.set('Thank you! Your review is live.'); this.comment = ''; this.rating = 0; this.load(); },
       error: (e) => { this.done.set(false); this.msg.set(errMsg(e)); },
     });

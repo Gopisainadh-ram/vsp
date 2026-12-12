@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { BUSINESS } from '../business';
+import { apiUrl } from '../core/api.config';
 import { errMsg } from '../core/models';
 
 @Component({
@@ -41,7 +42,7 @@ export class ContactPage {
   msg = signal(''); done = signal(false); sending = signal(false);
   send() {
     this.sending.set(true);
-    this.http.post<{ message: string }>('/api/contact', this.m).subscribe({
+    this.http.post<{ message: string }>(apiUrl('/contact'), this.m).subscribe({
       next: (r) => { this.done.set(true); this.msg.set(r.message); this.m = { name: '', phone: '', email: '', message: '' }; this.sending.set(false); },
       error: (e) => { this.done.set(false); this.msg.set(errMsg(e)); this.sending.set(false); },
     });

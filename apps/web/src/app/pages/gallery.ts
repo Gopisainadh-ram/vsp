@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { apiResourceUrl, apiUrl } from '../core/api.config';
 import { AuthService } from '../core/auth.service';
 import { GalleryItem } from '../core/models';
 
@@ -14,8 +15,8 @@ import { GalleryItem } from '../core/models';
       <div class="grid">
         @for (g of items(); track g.id) {
           <figure class="panel tile">
-            @if (g.type === 'IMAGE') { <img [src]="g.url" [alt]="g.caption || 'VSP photo'" loading="lazy"> }
-            @else { <video [src]="g.url" controls preload="metadata"></video> }
+            @if (g.type === 'IMAGE') { <img [src]="resourceUrl(g.url)" [alt]="g.caption || 'VSP photo'" loading="lazy"> }
+            @else { <video [src]="resourceUrl(g.url)" controls preload="metadata"></video> }
             @if (g.caption) { <figcaption>{{ g.caption }}</figcaption> }
             @if (auth.isAdmin()) { <button class="btn small danger" (click)="remove(g)">Delete</button> }
           </figure>
@@ -35,9 +36,10 @@ export class GalleryPage implements OnInit {
   auth = inject(AuthService);
   items = signal<GalleryItem[]>([]);
   loaded = signal(false);
-  ngOnInit() { this.http.get<GalleryItem[]>('/api/gallery').subscribe({ next: (i) => { this.items.set(i); this.loaded.set(true); }, error: () => this.loaded.set(true) }); }
+  ngOnInit() { this.http.get<GalleryItem[]>(apiUrl('/gallery')).subscribe({ next: (i) => { this.items.set(i); this.loaded.set(true); }, error: () => this.loaded.set(true) }); }
+  resourceUrl(url: string) { return apiResourceUrl(url); }
   remove(g: GalleryItem) {
     if (!confirm('Delete this item from the gallery?')) return;
-    this.http.delete(`/api/gallery/${g.id}`).subscribe(() => this.items.update((l) => l.filter((x) => x.id !== g.id)));
+    this.http.delete(apiUrl(`/gallery/${g.id}`)).subscribe(() => this.items.update((l) => l.filter((x) => x.id !== g.id)));
   }
 }

@@ -2,6 +2,7 @@ import { CurrencyPipe, DatePipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { apiUrl } from '../core/api.config';
 import { ChatService } from '../core/chat.service';
 import { AdminOrder, GalleryItem, OrderStatus, Product, errMsg } from '../core/models';
 
@@ -182,7 +183,7 @@ export class AdminPage implements OnInit {
   draftVariants: { label: string; price: number; stock: number }[] = [{ label: '', price: 1, stock: 0 }];
 
   ngOnInit() {
-    this.http.get<Product[]>('/api/admin/stock').subscribe({
+    this.http.get<Product[]>(apiUrl('/admin/stock')).subscribe({
       next: (p) => this.products.set(p),
       error: (e) => this.say(false, errMsg(e, 'Could not load products')),
     });
@@ -204,7 +205,7 @@ export class AdminPage implements OnInit {
       variants: this.draftVariants.map((v) => ({ label: v.label.trim(), price: Number(v.price), stock: Number(v.stock) })),
     };
     this.busy.set(true);
-    this.http.post<Product>('/api/admin/stock/products', payload).subscribe({
+    this.http.post<Product>(apiUrl('/admin/stock/products'), payload).subscribe({
       next: (p) => {
         this.products.update((items) => [...items, p]);
         this.draft = { name: '', description: '', category: 'OIL', imageUrl: '' };
@@ -217,7 +218,7 @@ export class AdminPage implements OnInit {
   }
   loadOrders() {
     this.ordersLoading.set(true);
-    this.http.get<AdminOrder[]>('/api/orders/admin').subscribe({
+    this.http.get<AdminOrder[]>(apiUrl('/orders/admin')).subscribe({
       next: (orders) => { this.orders.set(orders); this.ordersLoading.set(false); },
       error: (e) => { this.ordersLoading.set(false); this.say(false, errMsg(e, 'Could not load orders')); },
     });
@@ -239,7 +240,7 @@ export class AdminPage implements OnInit {
       return;
     }
     this.updatingOrder.set(order.id);
-    this.http.patch<{ status: OrderStatus }>(`/api/orders/${order.id}/status`, { status }).subscribe({
+    this.http.patch<{ status: OrderStatus }>(apiUrl(`/orders/${order.id}/status`), { status }).subscribe({
       next: (result) => {
         this.orders.update((items) => items.map((item) => item.id === order.id ? { ...item, status: result.status } : item));
         this.updatingOrder.set('');
@@ -249,7 +250,7 @@ export class AdminPage implements OnInit {
     });
   }
   save(id: string, stock: number, price: number) {
-    this.http.patch(`/api/admin/stock/${id}`, { stock: Number(stock), price: Number(price) }).subscribe({
+    this.http.patch(apiUrl(`/admin/stock/${id}`), { stock: Number(stock), price: Number(price) }).subscribe({
       next: () => this.say(true, 'Saved'), error: (e) => this.say(false, errMsg(e)),
     });
   }
@@ -258,7 +259,7 @@ export class AdminPage implements OnInit {
     if (!this.file) return;
     const fd = new FormData(); fd.append('file', this.file); if (this.caption.trim()) fd.append('caption', this.caption);
     this.busy.set(true);
-    this.http.post<GalleryItem>('/api/gallery', fd).subscribe({
+    this.http.post<GalleryItem>(apiUrl('/gallery'), fd).subscribe({
       next: () => { this.say(true, 'Uploaded to the gallery'); this.file = null; this.caption = ''; this.busy.set(false); },
       error: (e) => { this.say(false, errMsg(e, 'Upload failed')); this.busy.set(false); },
     });
