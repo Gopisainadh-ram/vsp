@@ -18,5 +18,9 @@ const schema = z.object({
 });
 
 export const env = schema.parse(process.env);
-export const corsOrigins = env.CORS_ORIGINS.split(',').map((s) => s.trim());
 export const isProd = env.NODE_ENV === 'production';
+const configuredOrigins = env.CORS_ORIGINS.split(',').map((s) => s.trim()).filter(Boolean);
+export const corsOrigins = [...new Set([
+  ...configuredOrigins,
+  ...(isProd ? ['https://vspoils.com', 'https://www.vspoils.com'] : []),
+])];

@@ -9,6 +9,7 @@ import { errorHandler, notFound } from './middleware/error';
 import { globalLimiter } from './middleware/rateLimit';
 import { GALLERY_DIR } from './middleware/upload';
 import authRoutes from './modules/auth/auth.routes';
+import adminUsersRoutes from './modules/auth/admin-users.routes';
 import chatRoutes from './modules/chat/chat.routes';
 import contactRoutes from './modules/contact/contact.routes';
 import galleryRoutes from './modules/gallery/gallery.routes';
@@ -36,6 +37,7 @@ export function createApp() {
 
   app.get('/api/health', (_req, res) => { res.json({ status: 'ok' }); });
   app.use('/api/auth', authRoutes);
+  app.use('/api/admin/users', adminUsersRoutes);
   app.use('/api/products', productsRouter);
   app.use('/api/admin/stock', stockRouter);
   app.use('/api/orders', orderRoutes);

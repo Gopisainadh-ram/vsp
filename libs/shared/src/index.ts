@@ -1,12 +1,12 @@
 // Types and rules shared by the API and the website, so they can never drift apart.
 export type RoleName = 'USER' | 'ADMIN';
-export type Permission = 'gallery:manage' | 'stock:manage' | 'orders:manage' | 'chat:admin';
+export type Permission = 'gallery:manage' | 'stock:manage' | 'orders:manage' | 'chat:admin' | 'users:manage';
 export type OrderStatus = 'PLACED' | 'CONFIRMED' | 'DISPATCHED' | 'DELIVERED' | 'CANCELLED';
 
 // Least privilege: the owner can manage gallery, stock, orders and customer chats.
 export const ROLE_PERMISSIONS: Record<RoleName, Permission[]> = {
   USER: [],
-  ADMIN: ['gallery:manage', 'stock:manage', 'orders:manage', 'chat:admin'],
+  ADMIN: ['gallery:manage', 'stock:manage', 'orders:manage', 'chat:admin', 'users:manage'],
 };
 
 export interface User { id: string; name: string; email: string | null; phone: string | null; role: RoleName; }

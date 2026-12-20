@@ -54,6 +54,33 @@ export async function register(i: { name: string; email?: string; phone?: string
   }
 }
 
+export async function createAccountByAdmin(i: {
+  name: string; email?: string; phone?: string; password: string; role: 'USER' | 'ADMIN';
+}) {
+  const or: Prisma.UserWhereInput[] = [];
+  if (i.email) or.push({ email: i.email });
+  if (i.phone) or.push({ phone: i.phone });
+  const existing = await prisma.user.findFirst({ where: { OR: or } });
+  if (existing) throw new AppError(409, 'An account already exists with that email or phone');
+
+  let user: User;
+  try {
+    user = await prisma.user.create({
+      data: {
+        name: i.name, email: i.email, phone: i.phone, role: i.role,
+        passwordHash: await argon2.hash(i.password, { type: argon2.argon2id }),
+      },
+    });
+  } catch (e) {
+    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
+      throw new AppError(409, 'An account already exists with that email or phone');
+    }
+    throw e;
+  }
+  await issueOtp(user);
+  return publicUser(user);
+}
+
 export async function resend(identifier: string) {
   const user = await findByIdentifier(identifier);
   if (user && !user.isVerified) await issueOtp(user);

@@ -18,6 +18,7 @@ import { AdminOrder, GalleryItem, OrderStatus, Product, errMsg } from '../core/m
         <button class="chip" role="tab" [class.on]="tab() === 'orders'" [attr.aria-selected]="tab() === 'orders'" (click)="tab.set('orders'); loadOrders()">Orders</button>
         <button class="chip" role="tab" [class.on]="tab() === 'gallery'" [attr.aria-selected]="tab() === 'gallery'" (click)="tab.set('gallery')">Upload to gallery</button>
         <button class="chip" role="tab" [class.on]="tab() === 'chat'" [attr.aria-selected]="tab() === 'chat'" (click)="tab.set('chat'); chat.loadConversations()">Customer chats</button>
+        <button class="chip" role="tab" [class.on]="tab() === 'accounts'" [attr.aria-selected]="tab() === 'accounts'" (click)="tab.set('accounts')">Create accounts</button>
       </div>
       @if (msg()) { <div class="alert" [class.ok]="ok()" role="status">{{ msg() }}</div> }
 
@@ -147,6 +148,33 @@ import { AdminOrder, GalleryItem, OrderStatus, Product, errMsg } from '../core/m
           </div>
         </div>
       }
+
+      @if (tab() === 'accounts') {
+        <form class="panel narrow" (ngSubmit)="createAccount()" #accountForm="ngForm">
+          <h2>Create a user or admin</h2>
+          <p class="muted">The new account must verify its email or phone before signing in. Use an email address unless SMS delivery has been configured.</p>
+          <label class="field">Name
+            <input name="accountName" [(ngModel)]="account.name" required minlength="2" maxlength="80">
+          </label>
+          <label class="field">Email (recommended)
+            <input name="accountEmail" type="email" [(ngModel)]="account.email" maxlength="254">
+          </label>
+          <label class="field">Phone (optional)
+            <input name="accountPhone" type="tel" [(ngModel)]="account.phone">
+          </label>
+          <label class="field">Temporary password
+            <input name="accountPassword" type="password" [(ngModel)]="account.password" required minlength="10" maxlength="128" autocomplete="new-password">
+          </label>
+          <label class="field">Role
+            <select name="accountRole" [(ngModel)]="account.role">
+              <option value="USER">User</option><option value="ADMIN">Admin</option>
+            </select>
+          </label>
+          <button class="btn" [disabled]="accountForm.invalid || (!account.email.trim() && !account.phone.trim()) || busy()">
+            {{ busy() ? 'Creating…' : 'Create account' }}
+          </button>
+        </form>
+      }
     </section>
   `,
   styles: [`
@@ -172,13 +200,14 @@ import { AdminOrder, GalleryItem, OrderStatus, Product, errMsg } from '../core/m
 export class AdminPage implements OnInit {
   private http = inject(HttpClient);
   chat = inject(ChatService);
-  tab = signal<'stock' | 'orders' | 'gallery' | 'chat'>('stock');
+  tab = signal<'stock' | 'orders' | 'gallery' | 'chat' | 'accounts'>('stock');
   products = signal<Product[]>([]);
   orders = signal<AdminOrder[]>([]);
   ordersLoading = signal(false);
   updatingOrder = signal('');
   msg = signal(''); ok = signal(true); busy = signal(false);
   file: File | null = null; caption = ''; text = '';
+  account = { name: '', email: '', phone: '', password: '', role: 'USER' as 'USER' | 'ADMIN' };
   draft = { name: '', description: '', category: 'OIL' as 'OIL' | 'DRY_FRUIT', imageUrl: '' };
   draftVariants: { label: string; price: number; stock: number }[] = [{ label: '', price: 1, stock: 0 }];
 
@@ -252,6 +281,24 @@ export class AdminPage implements OnInit {
   save(id: string, stock: number, price: number) {
     this.http.patch(apiUrl(`/admin/stock/${id}`), { stock: Number(stock), price: Number(price) }).subscribe({
       next: () => this.say(true, 'Saved'), error: (e) => this.say(false, errMsg(e)),
+    });
+  }
+  createAccount() {
+    const payload = {
+      name: this.account.name.trim(),
+      email: this.account.email.trim() || undefined,
+      phone: this.account.phone.trim() || undefined,
+      password: this.account.password,
+      role: this.account.role,
+    };
+    this.busy.set(true);
+    this.http.post(apiUrl('/admin/users'), payload).subscribe({
+      next: () => {
+        this.account = { name: '', email: '', phone: '', password: '', role: 'USER' };
+        this.busy.set(false);
+        this.say(true, 'Account created. The user must verify their contact before signing in.');
+      },
+      error: (e) => { this.busy.set(false); this.say(false, errMsg(e, 'Could not create account')); },
     });
   }
   pick(e: Event) { this.file = (e.target as HTMLInputElement).files?.[0] ?? null; }
