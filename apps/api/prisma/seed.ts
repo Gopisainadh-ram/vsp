@@ -8,7 +8,7 @@ const oils = ['Groundnut Oil', 'Sesame (Gingelly) Oil', 'Coconut Oil', 'Sunflowe
 const dry = ['Cashew', 'Almonds', 'Raisins', 'Dates'];
 
 async function main() {
-  const email = process.env.SEED_ADMIN_EMAIL;
+  const email = process.env.SEED_ADMIN_EMAIL?.trim().toLowerCase();
   const password = process.env.SEED_ADMIN_PASSWORD;
   if (!email || !password || password.length < 12) {
     throw new Error('Set SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD (min 12 chars) before seeding.');
